@@ -98,7 +98,7 @@ A component or milestone is considered "working" if and only if:
 * **VRAM Budget Calculation (4 GB VRAM Limit):**
   - `cardiffnlp/twitter-xlm-roberta-base-sentiment` : ~1.1 GB
   - `SamLowe/roberta-base-go_emotions`              : ~500 MB
-  - `valhalla/distilbart-mnli-12-3` (stance)        : ~260 MB (replaces 1.6 GB `bart-large`)
+  - `valhalla/distilbart-mnli-12-3` (stance)        : ~260 MB (the only stance model; bart-large is out of scope)
   - `paraphrase-multilingual-MiniLM-L12-v2` (embed)  : ~470 MB
   - Ollama (`llama3.2:3b` 4-bit quantized)          : ~2.0 GB
   - Postgres + Redis + Celery + FastAPI + React   : ~2.5–3.5 GB System RAM
@@ -106,7 +106,7 @@ A component or milestone is considered "working" if and only if:
 * **VRAM Invariant — Sequential GPU Execution Pipeline:**
   - NEVER load all transformer models onto GPU VRAM at once.
   - The Celery worker runs model inference sequentially: Sentiment batch $\rightarrow$ `torch.cuda.empty_cache()` $\rightarrow$ Emotion batch $\rightarrow$ `torch.cuda.empty_cache()` $\rightarrow$ Stance batch $\rightarrow$ `torch.cuda.empty_cache()`.
-  - Stance model runtime default is LOCKED to `valhalla/distilbart-mnli-12-3` (~260 MB). `facebook/bart-large-mnli` (~1.6 GB) is evaluated offline in the report only.
+  - Stance model is LOCKED to `valhalla/distilbart-mnli-12-3` (~260 MB). Do not load `facebook/bart-large-mnli`. Do not compare the two. TweetEval, GoEmotions test-split accuracy, sarcasm labelled-set accuracy, a 10-question Ask gold set, and a BART-large timing study are out of scope.
   - Ollama runs in an independent service process (`ollama serve`); on 4 GB GPUs, Ollama offloads layers to system RAM if VRAM is constrained.
 * **Demo Timing Realism:**
   - The "Run Analysis Now" trigger completes in **15–25 seconds on the GTX 1650 Ti** ONLY for a capped batch of **$\le 50$ seed posts**.
@@ -116,7 +116,7 @@ A component or milestone is considered "working" if and only if:
 
 ## 2. System Overview & Core Requirements
 
-The platform monitors **30 curated public Telegram channels** around a strategic topic (e.g., ISRO/Indian space policy and defense tech), collects public posts, runs five analytical agents (A–E), and surfaces findings through an interactive **7-view React dashboard** and a **grounded RAG query interface**.
+The platform monitors the public Telegram chats listed in `config/channels.yaml`, collects their posts, runs five analytical agents (A–E), and surfaces findings through an interactive **7-view React dashboard** and a **grounded RAG query interface**.
 
 ### Active Project Scope (What We Are Building):
 1. **Component A (Ingestion):** Pyrofork MTProto client, 15-minute polling, rate-limit jitter, offline demo seed replay script (`backfill.py --offline`), and Telegram Desktop JSON import (`import_exported.py --import-json`) for bulk historical data loading with `processing_status = 'pending'`.
@@ -148,7 +148,7 @@ socmint-framework/
 ├── docker-compose.yml           # postgres (pgvector), redis, celery, backend, frontend, ollama
 ├── .env.example
 ├── config/
-│   └── channels.yaml            # Curated Telegram channels (seeded to Postgres on boot)
+│   └── channels.yaml            # Stored public Telegram chats (seeded to Postgres on boot)
 ├── scripts/
 │   ├── seed_demo_data.sql       # Real historical posts for offline viva demo replay
 │   └── post_viva_scrub.sql      # Ethical post-viva PII cleanup

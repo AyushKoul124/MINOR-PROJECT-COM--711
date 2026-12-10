@@ -1,8 +1,8 @@
 """Celery task definitions for Component A: Ingestion Agent.
 
 Provides two primary tasks:
-1. poll_all_channels: Staggered continuous polling across 30 channels
-   (1 channel every 30s, ~2 req/min, pinned to --concurrency=1).
+1. poll_all_channels: Staggered polling of the chats in config/channels.yaml
+   (one chat at a time, 2–5s jitter, pinned to --concurrency=1).
 2. poll_single_channel: Poll a single channel on-demand.
 
 Worker Launch Command:
@@ -55,8 +55,7 @@ app.conf.update(
         "ingestion_a.tasks.poll_single_channel": {"queue": "ingestion"},
     },
     beat_schedule={
-        # 20-minute cycle: 30 channels * ~33.5s (30s delay + 2-5s jitter) = ~16.8 min,
-        # leaving a 3.2-minute safety buffer before the next cycle to prevent backlog queueing.
+        # One pass through config/channels.yaml, one chat at a time, then idle until the next beat.
         "poll-telegram-channels-every-20-min": {
             "task": "ingestion_a.tasks.poll_all_channels",
             "schedule": 1200.0,
@@ -68,8 +67,10 @@ app.conf.update(
 def _load_channel_identifiers() -> list[str]:
     """Load channel identifiers from config/channels.yaml.
 
+    The file lists the public chats this project stores.
+
     Returns:
-        List of channel identifier strings (e.g. ['@isro_updates', ...]).
+        List of channel identifier strings.
     """
     config_path = os.getenv("CHANNELS_CONFIG_PATH", "config/channels.yaml")
     try:
@@ -208,7 +209,7 @@ def poll_single_channel(self, channel_id: str) -> dict:
     and updates the channel checkpoint.
 
     Args:
-        channel_id: Channel identifier (e.g. '@isro_updates').
+        channel_id: Channel identifier (e.g. '@defence_squad').
 
     Returns:
         Dict with channel_id, messages_fetched, messages_inserted counts.

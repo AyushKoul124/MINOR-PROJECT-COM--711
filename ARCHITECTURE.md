@@ -111,7 +111,7 @@ In intelligence systems engineering, unstated assumptions and overstated model c
 * **VRAM Memory Footprint Reality Check (4 GB Budget):**
   - `cardiffnlp/twitter-xlm-roberta-base-sentiment` : ~1.1 GB
   - `SamLowe/roberta-base-go_emotions`              : ~500 MB
-  - `valhalla/distilbart-mnli-12-3` (stance)        : ~260 MB  (replaces 1.6 GB `bart-large`)
+  - `valhalla/distilbart-mnli-12-3` (stance)        : ~260 MB  (the only stance model; bart-large is out of scope)
   - `paraphrase-multilingual-MiniLM-L12-v2` (embed)  : ~470 MB
   - Ollama (`llama3.2:3b` 4-bit quantized)          : ~2.0 GB
   - Postgres + Redis + Celery + FastAPI + React   : ~2.5–3.5 GB System RAM
@@ -130,13 +130,12 @@ In intelligence systems engineering, unstated assumptions and overstated model c
 
 ### 3.2 Stance Threshold Calibration & DistilBART Runtime Default
 Stance detection in Component B is operationalized using Natural Language Inference (Zero-Shot NLI via `valhalla/distilbart-mnli-12-3`) rather than a supervised classifier, evaluating posts against target hypotheses (*"This text expresses support for {topic}"* vs. *"This text expresses opposition to {topic}"*).
-- **Runtime Default:** `valhalla/distilbart-mnli-12-3` (~260 MB, 6x smaller and 3x faster than BART-large).
-- **Evaluated Baseline:** `facebook/bart-large-mnli` (~1.6 GB) is evaluated offline in the report for benchmark comparison, but is excluded from the default live runtime to protect the 4 GB VRAM budget.
+- **Runtime model:** `valhalla/distilbart-mnli-12-3` (~260 MB) is the only stance checkpoint. `facebook/bart-large-mnli` is out of scope. It is not loaded and it is not compared.
 - **Threshold Calibration:** The classification boundary enforces a hard threshold of **0.60**: if neither hypothesis attains $\ge 0.60$ entailment probability, or if contradictory signals emerge, the pipeline assigns `'neutral'` or `'unclear'` rather than forcing a binary categorization.
 - Setting the decision boundary at 0.60 explicitly trades recall for precision: weakly committed posts fall into `'neutral'`, ensuring that posts labeled `'supportive'` or `'against'` possess high-confidence entailment evidence.
 
 ### 3.3 Sarcasm Detection Ceiling & Advisory Uncertainty Bounds
-Linguistic, syntactic, and emoji-based sarcasm heuristics (in `sentiment_b/sarcasm.py` via valence-emoji incongruity, intensifier contradiction, and punctuation clustering) have an empirical F1 ceiling typically reported between **50% and 65% in the literature** (e.g., SemEval-2018 Task 3 irony baselines; SARC 2.0 benchmarks; Swami et al., 2018). In South Asian multi-dialectal and code-mixed environments (English + Romanized Hinglish), sarcasm depends heavily on unstated cultural context.
+The sarcasm heuristic in `sentiment_b/sarcasm.py` looks for valence-emoji incongruity, intensifier contradiction, and punctuation clustering. This project does not score that flag on TweetEval Irony, SARC, or any other labelled set. In South Asian multi-dialectal and code-mixed text, sarcasm depends heavily on unstated cultural context.
 
 Acknowledging this empirical ceiling, the framework treats sarcasm detection **strictly as an advisory uncertainty flag (`sarcasm_flag = TRUE`) and confidence penalizer, never as an automated valence inverter**. The pipeline never flips a positive classification to negative simply because a sarcastic emoji was detected. Flagged posts are marked with a visible "Lower Confidence / Sarcasm Flagged" warning in the UI, preserving aggregate transparency without introducing compounding error.
 

@@ -15,7 +15,7 @@ Usage:
     python -m ingestion_a.import_exported --import-dir "Telegram Desktop/ChatExport_2026-10-19" --channel @india_sentinel
 
     # Import a legacy/machine-readable result.json export
-    python -m ingestion_a.import_exported --import-json path/to/result.json --channel @isro_updates
+    python -m ingestion_a.import_exported --import-json path/to/result.json --channel @defence_squad
 
     # Dry-run preview without database changes
     python -m ingestion_a.import_exported --import-all-dirs "Telegram Desktop" --dry-run

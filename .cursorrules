@@ -46,7 +46,7 @@
 #    Campus Wi-Fi drops, Telegram FloodWait rate limits, and missing cloud API keys will kill a live demo.
 #    The system's core deliverable is the deterministic offline seed replay (`backfill.py --offline` / SQL seed)
 #    paired with local air-gapped Ollama (`llama3.2:3b`). Live Pyrofork MTProto is a secondary showcase.
-# 3. ACTUAL OPERATING SCALE: 30 public broadcast channels, hundreds to low-thousands of historical posts.
+# 3. ACTUAL OPERATING SCALE: the public Telegram chats in config/channels.yaml, hundreds to low-thousands of historical posts.
 #    The live viva demo trigger runs on a tightly capped batch of <= 50 seed posts.
 
 # --- HARDWARE ENVIRONMENT & VRAM ENGINEERING INVARIANTS ---
@@ -61,7 +61,7 @@
 # VRAM BUDGET REALITY CHECK (4 GB VRAM Limit):
 #   - cardiffnlp/twitter-xlm-roberta-base-sentiment : ~1.1 GB
 #   - SamLowe/roberta-base-go_emotions              : ~500 MB
-#   - valhalla/distilbart-mnli-12-3 (stance)        : ~260 MB  (replaces 1.6 GB bart-large)
+#   - valhalla/distilbart-mnli-12-3 (stance)        : ~260 MB  (the only stance model; bart-large is out of scope)
 #   - paraphrase-multilingual-MiniLM-L12-v2 (embed)  : ~470 MB
 #   - Ollama (llama3.2:3b 4-bit quantized)          : ~2.0 GB
 #   - Postgres + Redis + Celery + FastAPI + React   : ~2.5–3.5 GB System RAM
@@ -75,7 +75,11 @@
 #       Step 3: Stance inference (DistilBART)    -> torch.cuda.empty_cache()
 #       Step 4: BERTopic embeddings              -> torch.cuda.empty_cache()
 #   - Runtime Stance Model is LOCKED to `valhalla/distilbart-mnli-12-3` (~260 MB).
-#     `facebook/bart-large-mnli` (~1.6 GB) is strictly for offline benchmark comparison in the report.
+#     `facebook/bart-large-mnli` is out of scope. Do not load it and do not compare it.
+#     TweetEval, GoEmotions test-split accuracy, sarcasm labelled-set accuracy,
+#     a 10-question Ask gold set, and a BART-large timing comparison are out of scope.
+#     The monitored set is the stored public chats in config/channels.yaml.
+#     Do not restore the placeholder ISRO/DRDO/CSIR handle list.
 #   - Ollama runs in an independent background process (`ollama serve`). On 4 GB GPUs, Ollama automatically
 #     shares VRAM or offloads layers to system RAM.
 #   - Model instances must be initialized as worker singletons (never instantiated per HTTP request).

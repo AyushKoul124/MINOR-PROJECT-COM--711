@@ -164,33 +164,31 @@ The `age_volume_signal` heuristic requires account creation date, which this dat
 
 ### 4.1 Target Entity — Demo Configuration
 
-For development and demonstration purposes, the system will monitor a **curated set of 30 public Telegram channels** around a defined topic (e.g., Indian space, defense tech, and strategic affairs). The team must select and document these channels before Phase 1 begins.
+The monitored set is the public Telegram chats this project has actually stored. That list lives in `config/channels.yaml`. The earlier placeholder handles (ISRO, DRDO, CSIR, and the other invented space-and-policy names) are not part of the registry.
 
 **Selection criteria:**
-- All channels must be public (no login required, no private group access)
-- Channels must have sufficient posting volume (>10–20 posts/day) to generate meaningful analysis
-- Topic should be stable enough to monitor for weeks (recommended: Indian space/science/tech policy, or a comparable domain agreed by the team)
-- Channel list is stored in `config/channels.yaml` — **seeds the `monitored_channels` database table on application startup (one-directional)**. All runtime code reads channel configuration from Postgres only. The YAML file is the human-editable source; the database is the operational source. Nothing reads directly from the YAML file at runtime.
+- Public chats only. No private one-to-one collection.
+- The stored subject is Indian defence and Kashmir, plus USA, Iran, and Middle East titles. Jobs, e-books, and entertainment stay out.
+- Volume is whatever those chats actually posted. The list is not padded to 30 names.
+- The list is `config/channels.yaml`. It is the human-editable source for `monitored_channels`. Ingestion polling reads that file. Sentiment topic tags read that file and then prefer a non-generic tag list already stored on the channel row.
 
 **MTProto Rate-Limiting & Polling Math:**
-With 30 monitored channels on a single authenticated Pyrofork session (`--concurrency=1`), Celery Beat employs a **continuous staggered polling schedule**:
-$$\text{Polling Cadence} = \frac{900 \text{ seconds (15-minute window)}}{30 \text{ channels}} = \mathbf{30 \text{ seconds per channel}}$$
-Every 30 seconds (with 2–5s randomized jitter), the Celery worker queries one channel using `GetHistory(min_id=last_seen_post_id, limit=20)`. This maintains a global request velocity of $\sim 2$ requests/minute—virtually indistinguishable from organic human reading, completely eliminating Telegram's `FloodWaitError` threshold while guaranteeing that every channel in the 30-channel registry is refreshed every 15 minutes.
+On one authenticated Pyrofork session (`--concurrency=1`), the worker polls the registry one chat at a time, with 2–5 seconds of jitter between chats. The beat interval is long enough for one full pass. The old arithmetic that assumed exactly 30 placeholder channels no longer applies.
 
 **Reference `config/channels.yaml` structure:**
 ```yaml
 channels:
-  - identifier: "@isro_updates"
-    display_name: "ISRO Official Updates"
-    topic_tags: ["space", "ISRO", "technology"]
-    notes: "Primary public broadcast channel for mission status"
-  - identifier: "@indianspace_discussion"
-    display_name: "Indian Space Discussion Group"
-    topic_tags: ["space", "astronomy", "community"]
+  - identifier: "@mediterranean_man"
+    display_name: "Mediterranean Man"
+    topic_tags: ["geopolitics", "strategy"]
+    notes: "Collected public chat"
+  - identifier: "@defence_squad"
+    display_name: "Defence Squad"
+    topic_tags: ["conflict", "defense"]
     notes: "Public discussion community with user replies"
 ```
 
-**Why this matters:** An ingestion agent with no defined target collects nothing. The channel list is a project-level decision that must be locked before any code runs. Keeping one runtime source of truth (Postgres) prevents the dashboard and ingestion agent from reading different channel lists.
+**Why this matters:** An ingestion agent with no defined target collects nothing. The registry is the chats already stored, written in `config/channels.yaml`, not a placeholder list of handles that were never collected.
 
 **Offline Demo Seed Script & Viva Resilience:**
 To ensure system demonstration survives unpredictable viva lab conditions (e.g. university firewalls blocking MTProto ports 443/80/1443, or Telegram API FloodWaits during live testing), a standalone backfill utility is included:
@@ -255,15 +253,13 @@ Pyrofork's deleted message handler requires an active, persistent MTProto socket
 - **Simplified 3-model pipeline (no language router required):**
   - **Sentiment (all text):** `cardiffnlp/twitter-xlm-roberta-base-sentiment` — multilingual sentiment classifier (positive/negative/neutral), fine-tuned on 198M tweets across 8 languages. Handles English and Hinglish (Roman-script code-mixed Hindi-English) natively without routing.
   - **Emotion (English/Hinglish):** `SamLowe/roberta-base-go_emotions` (GoEmotions taxonomy, 28 classes incl. anxiety, excitement, admiration). For Hinglish posts where GoEmotions confidence is low, emotion is derived from sentiment polarity as a coarse proxy (positive → joy, negative → anger, neutral → neutral). Stated explicitly in report. Do not claim 28-class quality on code-mixed Telegram text.
-  - **Stance (all text):** Zero-Shot NLI, language-agnostic. **Runtime default `valhalla/distilbart-mnli-12-3`.** `facebook/bart-large-mnli` is optional/evaluated, not the default worker model.
+  - **Stance (all text):** Zero-Shot NLI, language-agnostic. **Runtime model `valhalla/distilbart-mnli-12-3` (~260 MB).** `facebook/bart-large-mnli` is outside this project. It is not loaded, and it is not timed against DistilBART.
 - **No pure Hindi/Devanagari pipeline:** Target channels produce English and Hinglish content. Pure Devanagari support was evaluated (including L3Cube-Pune's HingBERT/HindiBERT base models pre-trained on 52.9M Hinglish sentences) but excluded — these are base language models requiring task-specific fine-tuning, and the multilingual xlm-roberta provides adequate coverage without additional training.
 - **Evaluated alternatives (documented for report):** L3Cube-Pune's `hindi-tweets-bert` and `hing-mbert-mixed` models were assessed as potential encoders for Hindi/Hinglish text. While these offer native Hinglish pre-training, they are base models without sentiment classification heads — fine-tuning on a labeled dataset would be required. The team opted for pre-fine-tuned classifiers to minimize engineering risk within the project timeline.
 - **Model Lifecycle & Sequential VRAM Pipeline:** All ML pipelines are initialized once as worker singletons on Celery worker startup (`celeryd_init` signal) to prevent per-task cold starts. To fit within the 4 GB VRAM ceiling of our reference GPU (GTX 1650 Ti), models execute in sequential pipeline stages: Sentiment inference → `torch.cuda.empty_cache()` → Emotion inference → `torch.cuda.empty_cache()` → Stance inference → `torch.cuda.empty_cache()`.
 - **Stance detection — Zero-Shot NLI architecture:**
-  - **Runtime default (viva / reference machine):** `valhalla/distilbart-mnli-12-3` (~260 MB, locked). Lightweight, 3x faster, fits comfortably in 4 GB VRAM.
-  - **Evaluated / optional heavier model:** `facebook/bart-large-mnli` (~1.6 GB) — document in the report as an offline benchmark baseline; do not make it the live worker default.
-  - Switch via `STANCE_MODEL` in `.env`.
-  - Target entity: dynamically injected from the primary topic tag in `config/channels.yaml` (e.g. "Indian space policy", "ISRO missions").
+  - **Runtime model:** `valhalla/distilbart-mnli-12-3` (~260 MB). It is the only stance checkpoint in this project. `facebook/bart-large-mnli` (~1.6 GB) does not fit the 4 GB card beside the other models, and a comparison against it is out of scope.
+  - Target entity: the first topic tag on that chat in `config/channels.yaml`.
   - Hypotheses:
     - Hypothesis 1: `"This text expresses support for {target_topic}."` → `'supportive'`
     - Hypothesis 2: `"This text expresses opposition to {target_topic}."` → `'against'`
@@ -280,8 +276,8 @@ Pyrofork's deleted message handler requires an active, persistent MTProto socket
 - **Data source & ethical defensibility (Telegram boundary constraint):** Public broadcast channel subscriber lists are private and inaccessible via MTProto API. Demographic profiling is strictly operationalized across two observable tiers:
   1. *Tier 1 — Broadcast Channel Level:* Macro geography, primary language, and publishing schedule heatmaps derived from public channel metadata, description bio, and broadcast timestamps.
   2. *Tier 2 — Audience Engagement Sampling:* Inferred demographic distributions (age brackets, professional interests, language distributions) are sampled exclusively from **active participants in linked discussion groups and post comment threads** (where user `raw_authors` profiles, bios, and reply timestamps are public and accessible).
-- **Inference Quality Validation:** Because unlabelled Telegram audiences lack public ground truth, heuristic accuracy is validated via a structured qualitative spot-check of **20–30 public author profiles** with explicit self-disclosures (e.g. self-declared occupation, regional/city indicators, or educational affiliation). Inferred language, geography, and interests are compared against manual annotations to report qualitative concordance and failure modes alongside privacy filter metrics.
-- Output: aggregate-only, enforced by minimum cluster size guard. **Report / ethics figure: `MIN_CLUSTER_SIZE=50`.** Monitoring 30 channels provides sufficient audience comment engagement across linked discussion groups to populate genuine $k \ge 50$ clusters. **`.env` may lower k for the viva seed** (e.g. 15) if needed for smaller demo replay subsets so the grey-out UX remains demonstrable. Never invent users to hit 50. Never silently hide sub-threshold clusters.
+- **Inference Quality Validation:** Because unlabelled Telegram audiences lack public ground truth, heuristic quality can be checked by a qualitative spot-check of public author profiles with explicit self-disclosures. That spot-check is optional. It is not a TweetEval or GoEmotions accuracy study.
+- Output: aggregate-only, enforced by minimum cluster size guard. **Report / ethics figure: `MIN_CLUSTER_SIZE=50`.** The stored chats may not produce a cohort of 50. **`.env` may lower k for the viva seed** (e.g. 15) so the grey-out UX remains demonstrable. Never invent users to hit 50. Never silently hide sub-threshold clusters.
 - UI label: **Audience aggregates (inferred)** — heuristic bio/keyword inference, not census demographics.
 - Clusters below threshold: returned with `below_threshold: true` flag; UI greys them out (never silently hidden)
 
@@ -340,7 +336,7 @@ To ensure reproducibility across the student team and eliminate the risk of work
 **Critical VRAM Invariant — Sequential GPU Pipeline:**
 If all transformer models and Ollama were loaded simultaneously into VRAM, total consumption would exceed **4.3 GB**, immediately triggering a CUDA Out-Of-Memory (OOM) crash on a 4 GB GPU. Therefore:
 1. **Sequential Batch Processing:** Celery workers process pending batches through one model at a time, explicitly invoking `torch.cuda.empty_cache()` between pipeline transitions.
-2. **DistilBART Locked Default:** Utilizing `distilbart-mnli-12-3` (~260 MB) instead of `bart-large-mnli` (~1.6 GB) saves 1.3 GB of memory and accelerates inference by $3\times$.
+2. **DistilBART is the only stance model:** The worker uses `distilbart-mnli-12-3` (~260 MB). `bart-large-mnli` (~1.6 GB) is out of scope. It is not loaded and it is not compared.
 3. **Ollama Service Isolation:** Ollama runs in a separate background daemon (`ollama serve`); on 4 GB cards, its runtime automatically balances layers between GPU and system RAM without crashing.
 4. **Teammate Fallback Minimum Spec:** For teammates lacking dedicated GPUs, all models support CPU-only execution with quantized weights, and the offline seed replay functions without ML acceleration.
 5. **Capped Demo Batch Timing:** On the GTX 1650 Ti, processing a capped batch of $\le 50$ seed posts through the entire pipeline takes **15–25 seconds**, satisfying the viva demonstration requirement without false claims of real-time throughput on massive corpora.
@@ -857,18 +853,12 @@ class RAGFeedbackResponse(BaseModel):
 ## 7. Evaluation Metrics — Per Component
 
 ### Component B (Sentiment Agent)
-**English track (`SamLowe/roberta-base-go_emotions`):**
-- Valence: run against **TweetEval Sentiment** (~60k tweets) — report accuracy and macro F1
-- Emotion: run against **GoEmotions test split** — report macro F1 per class and overall
-- Stance: run against **SemEval 2016 Task 6** if time permits
-- Sarcasm: run against **TweetEval Irony** (~4.6k) + **SARC balanced** (~250k sample)
+Valence, emotion, stance, and sarcasm come from the off-the-shelf pipeline. This project does not score them. TweetEval, the GoEmotions test split, TweetEval Irony, SARC, and SemEval stance are out of scope. Do not quote an accuracy or F1 for Component B.
 
-**Evaluated alternatives (L3Cube-Pune — documented for report only):**
+**Model choice (L3Cube-Pune — documented for the report):**
 - L3Cube-Pune (Pune, India) publishes HingBERT (`l3cube-pune/hing-bert`), HindiBERT (`l3cube-pune/hindi-bert-v2`), and Hindi-Tweets-BERT (`l3cube-pune/hindi-tweets-bert`) — base language models pre-trained on 52.9M Hindi-English code-mixed sentences from Twitter.
 - These are base encoders, not sentiment classifiers. Using them would require fine-tuning a classification head on a labeled Hindi/Hinglish sentiment dataset — an engineering investment disproportionate to the project timeline.
 - The project report should include: *"We evaluated L3Cube-Pune's HingBERT and HindiBERT as potential encoders for code-mixed text. While these models offer native Hinglish pre-training on 52.9M social media sentences, they are base language models requiring task-specific fine-tuning. We selected the pre-fine-tuned multilingual twitter-xlm-roberta-base-sentiment (1.15M downloads, 198M tweet training set) to minimize engineering risk and ensure demo reliability."*
-
-**Acknowledge:** domain gap (benchmarks are Reddit/Twitter; deployment is Telegram)
 
 ### Component C (Demographic Agent)
 - **Heuristic Quality Validation (Manual Qualitative Spot-Check):**
@@ -922,7 +912,7 @@ class RAGFeedbackResponse(BaseModel):
 
 ### Phase 1 — Foundation (Weeks 1–4)
 **Owner: P1 (primary), all review**
-- [ ] Lock `config/channels.yaml` — team selects 30 Telegram channels, documents selection criteria and staggered 30s polling intervals
+- [ ] Lock `config/channels.yaml` to the public chats this project has stored. The placeholder 30-name list is not the registry.
 - [ ] Implement `BaseIngestionAdapter` interface
 - [ ] Implement `TelegramIngestionAdapter` (Pyrofork, public channels, rate-limit handling)
 - [ ] Define and migrate full database schema (all tables above; initial migration executes `CREATE EXTENSION IF NOT EXISTS vector;`)
@@ -980,13 +970,15 @@ class RAGFeedbackResponse(BaseModel):
 
 ### Phase 5 — Polish (Weeks 13–15)
 **All team members**
-- [ ] Run evaluation benchmarks for B (SemEval), D (manual validation)
+
+Out of scope for this project: TweetEval, the GoEmotions test split, sarcasm labelled-set accuracy, a 10-question RAG gold set, and a DistilBART versus BART-large comparison.
+
+- [ ] Manual theme check for Component D
 - [ ] **Component E offline CIB benchmark:**
   - [ ] Confirm `ioa_users.csv` in `benchmarks/cib_ioa/` (already downloaded — no additional access needed)
   - [ ] Aggregate to user level: `benchmarks/cib_ioa/aggregate_users.py`
   - [ ] Run `benchmarks/cib_ioa/evaluate.py` — outputs precision, recall, F1, and precision-recall curve for `posting_synchrony_signal` and `duplicate_content_signal`
   - [ ] Write up results: include threshold sensitivity table, note that `age_volume_signal` was not benchmarked (no account creation date in dataset), acknowledge Twitter→Telegram domain shift and Russia→India geographic mismatch, cite cross-country generalizability research (Section 4.1a)
-- [ ] Run RAG evaluation (10 test questions)
 - [ ] `ARCHITECTURE.md` complete and current
 - [ ] Generate plain-language summaries for each component (3–5 sentences, for report and team briefing)
 - [ ] Report writing — each person writes the section for their component
@@ -1030,14 +1022,14 @@ Decisions made before Phase 1 begins. Each teammate must read this.
 | LLM for RAG | **Viva default: Ollama `llama3.2:3b`.** Optional Groq/OpenAI for development. No unverified accuracy percentages. | Offline viva must not depend on cloud APIs |
 | What to embed | Agent output summaries (2–4 sentences), not raw posts | Retrieval quality > embedding volume for this use case |
 | Embedding model | `paraphrase-multilingual-MiniLM-L12-v2` (384-dim) | Multilingual (50+ languages) required for Hindi Telegram content; same dimension as English-only all-MiniLM-L6-v2, similar speed |
-| Min cluster size (C) | Report k=50; demo k configurable (e.g. 15) | Ethics figure stays 50; 30 channels provide adequate commenter volume for k≥50 clusters |
+| Min cluster size (C) | Report k=50; demo k configurable (e.g. 15) | Ethics figure stays 50. The stored chats may not reach 50 accounts in a window. Sub-threshold cards stay visible. |
 | Network graph cap | Top 500 nodes by **betweenness** centrality | Betweenness surfaces coordination brokers (accounts bridging communities); degree centrality alone surfaces loudest accounts, not most structurally significant |
 | Centrality primary sort | Betweenness centrality | Highest-value signal for CIB detection; degree and eigenvector computed and stored but not used for the cap |
 | CIB signal count (3 vs 4) | Pruned to 3 core signals | forwarding_synchrony_signal cut to simplify schema and avoid missing forward timestamp dependencies; anomaly score uses posting_synchrony, age_volume, and duplicate_content |
 | RAG query logging | Mandatory, non-bypassable | Analytical audit trail; every query+response logged before frontend response returned; rows never deleted |
 | posted_at for D/E time windows | `posted_at` not `ingested_at` | `ingested_at` measures polling lag; all temporal analysis must use actual message timestamps |
 | Hindi/Devanagari pipeline | Dropped — not needed | Target channels produce English + Hinglish only; evaluated L3Cube-Pune's HingBERT/HindiBERT but excluded as base models requiring fine-tuning; multilingual xlm-roberta provides adequate coverage |
-| Stance detection model | Zero-shot NLI; **runtime DistilBART-MNLI**; BART-large optional | Laptop-viable default; heavier model only if hardware allows |
+| Stance detection model | `valhalla/distilbart-mnli-12-3` only | ~260 MB fits the 4 GB card. A BART-large comparison is out of scope. |
 | Sarcasm heuristics | Formalized rule-based composite | Emoji incongruity, intensifier contradiction, and punctuation clustering in `sarcasm.py` |
 | Demographic methodology | Dual-tier observable sampling | Channel macro metadata + linked discussion thread participant sampling; respects Telegram private member lists |
 | BERTopic calibration | `min_topic_size=3` + `reduce_outliers` | Prevents HDBSCAN noise collapse on low-volume demo data; guarantees zero dropped posts |
@@ -1080,7 +1072,7 @@ socmint-framework/
 ├── docker-compose.yml
 ├── .env.example
 ├── config/
-│   └── channels.yaml            # Team-curated Telegram channel list (source of truth)
+│   └── channels.yaml            # Stored public Telegram chats (source of truth)
 ├── scripts/
 │   └── seed_demo_data.sql       # 1,000 pre-packaged real historical posts for offline viva demo
 │
@@ -1289,12 +1281,11 @@ The execution sequencing below is strictly gated: **Gate 1 items represent non-n
 - [ ] **Semester-end PII disposal commitment:** Codify simple post-viva scrub commitment (`UPDATE raw_posts SET content_text = NULL; UPDATE raw_authors SET display_name = NULL, bio_text = NULL;`) in project report.
 
 ### Gate 2: Operational & Environmental Verification (Technical Setup)
-- [ ] **Confirm topic domain** (e.g., ISRO/Indian space, Indian tech policy)
-- [ ] **Team selects and documents 30 Telegram channels** (populate `config/channels.yaml`)
+- [ ] **Confirm topic domain** (Indian defence and Kashmir, plus USA, Iran, and Middle East chats already stored)
+- [ ] **Record the stored public chats in `config/channels.yaml`** (the collected set, not the old placeholder list)
 - [ ] **P1 installs and tests Pyrofork** with a dedicated project phone number (credentials in `.env`)
 - [ ] **Assign component ownership** (P1: A/Infra, P2: B/D, P3: E/Orchestrator, P4: C/RAG)
 - [ ] **Configure LLM in `.env`:** Install Ollama with `llama3.2:3b` as **viva default**. Groq/OpenAI keys are optional for development only.
-- [ ] **Confirm evaluation benchmark access** (Hugging Face datasets for TweetEval / GoEmotions)
 - [ ] **Confirm `ioa_users.csv` is correctly placed** in `benchmarks/cib_ioa/` in the repo, with its corrected provenance description (Section 4.1a) copied into `benchmarks/README.md`
 
 ---

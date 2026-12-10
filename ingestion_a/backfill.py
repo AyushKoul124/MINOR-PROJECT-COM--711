@@ -154,23 +154,37 @@ SYNTHETIC_TEMPLATES: list[tuple[str, str, str]] = [
     ),
 ]
 
-# Map topic groups to channel identifiers from channels.yaml
+# Synthetic rows use stored chat identifiers from config/channels.yaml.
+# Space and technology templates use a geopolitics or cyber chat id.
 CHANNEL_GROUP_MAP: dict[str, list[str]] = {
     "space": [
-        "@isro_updates", "@indianspace_discussion", "@isrospaceupdates",
-        "@indianspaceresearch", "@gaganyaan_mission", "@space_india_portal",
+        "@strategic_horizons",
+        "@geo_insights",
+        "@grandmasters_of_geopolitics",
     ],
     "defense": [
-        "@drdo_updates", "@indiandefenceupdate", "@defencenewsindia",
-        "@aerospace_defence_india", "@idrw_org", "@bharat_defence",
+        "@defence_squad",
+        "@defencesphere",
+        "@hail_indian_army",
+        "@ghatak_forces",
+        "@rashtriya_rifles",
+        "@indian_army_fact_check",
+        "@indian_military_news",
+        "@war_updates",
     ],
     "geopolitics": [
-        "@strategic_affairs_in", "@geopolitics_india", "@indiadiplomacy",
-        "@southasiandefence", "@stratfront", "@indiastrategic",
+        "@mediterranean_man",
+        "@middle_east_spectator_mes",
+        "@middleeast_gc",
+        "@india_sentinel_network",
+        "@bharatintel360_geopolitical_discussion",
+        "@o_s_i_r_i_s_war_wire_politics_and_satire",
     ],
     "tech": [
-        "@csir_india", "@indiatechpolicy", "@vigyanprasar",
-        "@digital_india_news", "@meity_updates", "@quantum_mission_india",
+        "@international_cyber_digest",
+        "@the_signal_wire",
+        "@intel24x7",
+        "@maxosint_intel",
     ],
 }
 
@@ -268,7 +282,7 @@ def _generate_synthetic_posts(
     for i in range(count):
         template = SYNTHETIC_TEMPLATES[i % len(SYNTHETIC_TEMPLATES)]
         content_text, lang, group = template
-        channel = random.choice(CHANNEL_GROUP_MAP.get(group, ["@isro_updates"]))
+        channel = random.choice(CHANNEL_GROUP_MAP.get(group) or next(iter(CHANNEL_GROUP_MAP.values())))
         author = random.choice(SEED_AUTHOR_IDS)
 
         # Spread timestamps uniformly across the window
@@ -323,7 +337,7 @@ def _verify_channels_exist(session) -> int:
     if count == 0:
         logger.warning(
             "No channels in monitored_channels table. "
-            "Run: scripts/seed_demo_data.sql first."
+            "Load config/channels.yaml through scripts/seed_demo_data.sql first."
         )
     else:
         logger.info("Verified %d monitored channels in database.", count)

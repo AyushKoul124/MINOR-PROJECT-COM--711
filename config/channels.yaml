@@ -1,161 +1,116 @@
-# ==============================================================================
-# SOCMINT Target Entity Channel Registry — 30 Curated Public Channels
-# Domain: Indian Space Policy, Defense Tech, Strategic Affairs & Science Policy
-# Seeds PostgreSQL 'monitored_channels' table on application initialization
-# ==============================================================================
+# Public Telegram chats stored for this project.
+# Do not put the old placeholder handles back in this file.
+# Each identifier is the slug of the chat title, the same slug the importer writes.
+# Topic tags are the ones topic_tags_for() returns for that title.
 
 channels:
-  # --- GROUP 1: ISRO & Space Policy (Primary Monitored Domain) ---
-  - identifier: "@isro_updates"
-    display_name: "ISRO Official News & Launch Updates"
-    topic_tags: ["space", "ISRO", "satellite", "technology"]
-    notes: "Primary public broadcast channel for space mission announcements"
+  # Indian defence and Kashmir
+  - identifier: "@rashtriya_rifles"
+    display_name: "Rashtriya Rifles"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@indianspace_discussion"
-    display_name: "Indian Space Discussion Group"
-    topic_tags: ["space", "ISRO", "chandrayaan", "gaganyaan"]
-    notes: "Public discussion thread for mission commentary and community reactions"
+  - identifier: "@indian_military_news"
+    display_name: "INDIAN MILITARY NEWS"
+    topic_tags: ["politics", "development", "conflict", "defense"]
 
-  - identifier: "@isrospaceupdates"
-    display_name: "ISRO Space Missions & Payload Tracker"
-    topic_tags: ["space", "payload", "launch_vehicle", "PSLV"]
-    notes: "Mission telemetry and technical tracking"
+  - identifier: "@ghatak_forces"
+    display_name: "GHATAK FORCES"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@indianspaceresearch"
-    display_name: "Indian Space Research Community"
-    topic_tags: ["space", "astronomy", "research", "IN-SPACe"]
-    notes: "Commercial space sector and private aerospace startups"
+  - identifier: "@indian_army_fact_check"
+    display_name: "INDIAN ARMY FACT CHECK"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@gaganyaan_mission"
-    display_name: "Gaganyaan Human Spaceflight Forum"
-    topic_tags: ["space", "gaganyaan", "astronauts", "human_spaceflight"]
-    notes: "Focused public discourse on human spaceflight milestones"
+  - identifier: "@defencesphere"
+    display_name: "DefenceSphere"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@space_india_portal"
-    display_name: "Space India Public Portal"
-    topic_tags: ["space", "education", "satellite", "policy"]
-    notes: "Student and scientific audience discourse"
+  - identifier: "@defence_squad"
+    display_name: "Defence Squad"
+    topic_tags: ["conflict", "defense"]
 
-  # --- GROUP 2: Defense Technology & Aerospace (DRDO / Indigenous Tech) ---
-  - identifier: "@drdo_updates"
-    display_name: "DRDO Technology Bulletin"
-    topic_tags: ["defense", "DRDO", "indigenous", "missiles"]
-    notes: "Official updates on defense R&D and indigenous trials"
+  - identifier: "@hail_indian_army"
+    display_name: "Hail Indian Army"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@indiandefenceupdate"
-    display_name: "Indian Defence News & Modernization"
-    topic_tags: ["defense", "military", "modernization", "security"]
-    notes: "Broadcasts on defense procurement and strategic capability"
+  - identifier: "@war_gore"
+    display_name: "War & Gore"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@defencenewsindia"
-    display_name: "Defence Updates India"
-    topic_tags: ["defense", "army", "navy", "airforce"]
-    notes: "General defense developments and capability tests"
+  - identifier: "@war_updates"
+    display_name: "War Updates"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@aerospace_defence_india"
-    display_name: "Aerospace & Defense India"
-    topic_tags: ["aerospace", "aviation", "Tejas", "AMCA"]
-    notes: "Fighter aircraft, drone tech, and aeronautical engineering"
+  - identifier: "@mapping_conflictmodi_arc"
+    display_name: "MAPPING CONFLICT(Modi Arc)"
+    topic_tags: ["conflict", "defense"]
 
-  - identifier: "@idrw_org"
-    display_name: "Indian Defence Research Wing (IDRW)"
-    topic_tags: ["defense", "military_analysis", "research", "procurement"]
-    notes: "High-volume defense commentary and news aggregation"
+  # Geopolitics, USA, Iran, and the Middle East
+  - identifier: "@geo_insights"
+    display_name: "GEO INSIGHTS"
+    topic_tags: ["geopolitics", "strategy"]
 
-  - identifier: "@bharat_defence"
-    display_name: "Bharat Defence Forum"
-    topic_tags: ["defense", "atmanirbhar", "security", "geopolitics"]
-    notes: "Indigenous manufacturing and defense industry discourse"
+  - identifier: "@grandmasters_of_geopolitics"
+    display_name: "Grandmasters of Geopolitics"
+    topic_tags: ["politics", "governance", "geopolitics", "strategy"]
 
-  # --- GROUP 3: Strategic Affairs & National Security ---
-  - identifier: "@strategic_affairs_in"
-    display_name: "Indian Strategic Affairs & Security"
-    topic_tags: ["geopolitics", "security", "strategy", "foreign_policy"]
-    notes: "Think-tank and academic discussions on national interest"
+  - identifier: "@strategic_horizons"
+    display_name: "Strategic Horizons"
+    topic_tags: ["geopolitics", "strategy"]
 
-  - identifier: "@geopolitics_india"
-    display_name: "South Asia Geopolitics Desk"
-    topic_tags: ["geopolitics", "border", "maritime", "diplomacy"]
-    notes: "Regional strategic balance and maritime security"
+  - identifier: "@mediterranean_man"
+    display_name: "Mediterranean Man"
+    topic_tags: ["current_affairs"]
 
-  - identifier: "@indiadiplomacy"
-    display_name: "India Diplomacy & External Affairs"
-    topic_tags: ["diplomacy", "MEA", "bilateral", "global_affairs"]
-    notes: "International agreements and tech-transfer diplomacy"
+  - identifier: "@middle_east_spectator_mes"
+    display_name: "Middle East Spectator — MES"
+    topic_tags: ["geopolitics", "strategy"]
 
-  - identifier: "@southasiandefence"
-    display_name: "South Asian Defence Analysis"
-    topic_tags: ["geopolitics", "defense", "regional_security"]
-    notes: "Cross-border defense developments and multi-country commentary"
+  - identifier: "@middleeast_gc"
+    display_name: "MiddleEast GC"
+    topic_tags: ["geopolitics", "strategy"]
 
-  - identifier: "@stratfront"
-    display_name: "Strategic Frontier Watch"
-    topic_tags: ["national_security", "cyber", "space_defense", "tactics"]
-    notes: "Emerging domain warfare (cyber, electronic, space security)"
+  - identifier: "@bharatintel360_geopolitical_discussion"
+    display_name: "BharatIntel360 (geopolitical discussion)"
+    topic_tags: ["politics", "governance", "geopolitics", "strategy"]
 
-  - identifier: "@indiastrategic"
-    display_name: "India Strategic Review"
-    topic_tags: ["policy", "defense", "military", "aerospace"]
-    notes: "Defense publication analysis and policy commentary"
+  - identifier: "@bharatintel360"
+    display_name: "BharatIntel360"
+    topic_tags: ["current_affairs"]
 
-  # --- GROUP 4: Science, Technology & Telecom Policy ---
-  - identifier: "@csir_india"
-    display_name: "CSIR Science & Innovation Bulletin"
-    topic_tags: ["science", "innovation", "CSIR", "laboratories"]
-    notes: "National laboratories and scientific patent updates"
+  - identifier: "@russians_with_attitude"
+    display_name: "Russians With Attitude"
+    topic_tags: ["current_affairs"]
 
-  - identifier: "@indiatechpolicy"
-    display_name: "India Tech Policy & Semiconductor Desk"
-    topic_tags: ["technology", "semiconductor", "AI_policy", "telecom"]
-    notes: "National semiconductor mission and emerging tech policy"
+  - identifier: "@o_s_i_r_i_s_war_wire_politics_and_satire"
+    display_name: "O S I R I S War & Wire [Politics and Satire]"
+    topic_tags: ["politics", "governance", "conflict", "defense"]
 
-  - identifier: "@vigyanprasar"
-    display_name: "Vigyan Prasar Science Communications"
-    topic_tags: ["science", "popular_science", "stem", "education"]
-    notes: "Public communication on Indian scientific breakthroughs"
+  # OSINT and cyber
+  - identifier: "@elitepredators"
+    display_name: "ElitePredators"
+    topic_tags: ["osint", "intelligence"]
 
-  - identifier: "@digital_india_news"
-    display_name: "Digital India Technology Tracker"
-    topic_tags: ["technology", "telecom", "5G", "digital_governance"]
-    notes: "Digital infrastructure and critical communication networks"
+  - identifier: "@india_sentinel_network"
+    display_name: "India Sentinel Network"
+    topic_tags: ["osint", "intelligence"]
 
-  - identifier: "@meity_updates"
-    display_name: "MeitY Technology & Cyber Bulletin"
-    topic_tags: ["cybersecurity", "MeitY", "DPDP", "CERT-In"]
-    notes: "Regulatory notifications and cybersecurity advisories"
+  - identifier: "@the_signal_wire"
+    display_name: "The Signal Wire"
+    topic_tags: ["osint", "intelligence"]
 
-  - identifier: "@quantum_mission_india"
-    display_name: "National Quantum Mission Updates"
-    topic_tags: ["technology", "quantum", "computing", "R&D"]
-    notes: "Advanced computing and quantum communication research"
+  - identifier: "@third_eye_osint_analysis"
+    display_name: "Third Eye OSINT & Analysis"
+    topic_tags: ["osint", "intelligence"]
 
-  # --- GROUP 5: Regional Aerospace & Discussion Threads ---
-  - identifier: "@frontierindia"
-    display_name: "Frontier India Technology & Defense"
-    topic_tags: ["defense", "space", "nuclear", "maritime"]
-    notes: "Technical analysis on defense manufacturing"
+  - identifier: "@maxosint_intel"
+    display_name: "MaxOsint Intel"
+    topic_tags: ["osint", "intelligence"]
 
-  - identifier: "@defence_forum_india"
-    display_name: "Defence Forum India Discussion"
-    topic_tags: ["defense", "forum", "community", "discourse"]
-    notes: "High-activity community chatter for CIB and demographic sampling"
+  - identifier: "@international_cyber_digest"
+    display_name: "International Cyber Digest"
+    topic_tags: ["cybersecurity", "osint"]
 
-  - identifier: "@indiannavy_updates"
-    display_name: "Indian Maritime & Naval Tech"
-    topic_tags: ["navy", "maritime", "indigenous_ships", "defense"]
-    notes: "Naval shipbuilding, maritime surveillance, and carrier tech"
-
-  - identifier: "@iaf_updates_hub"
-    display_name: "Indian Air Force Aviation Hub"
-    topic_tags: ["airforce", "aviation", "fighters", "defense"]
-    notes: "Air defense, radar installations, and aerospace tests"
-
-  - identifier: "@criticaltech_india"
-    display_name: "Critical Technologies Watch"
-    topic_tags: ["technology", "space", "defense", "critical_minerals"]
-    notes: "Supply chains for rare earths and aerospace grade titanium"
-
-  - identifier: "@space_defence_hub"
-    display_name: "Space & Defense Intelligence Hub"
-    topic_tags: ["space", "defense", "satellites", "military_space"]
-    notes: "Defense Space Agency (DSA) and military satellite payloads"
+  - identifier: "@intel24x7"
+    display_name: "INTEL24x7"
+    topic_tags: ["current_affairs"]

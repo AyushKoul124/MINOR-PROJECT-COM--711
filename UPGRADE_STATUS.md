@@ -10,7 +10,7 @@
 | Agents A–E persist outputs | Partial | |
 | 7 dashboard views | Done | Frontend visual refresh applied |
 | RAG citations / refuse | Partial | Index-after-trigger wired in coordinator |
-| Run Analysis ≤50 in 15–25s | Pending | Verify on GTX 1650 Ti |
+| Run Analysis ≤50 in 15–25s | Pending | Verify on GTX 1650 Ti. Not a BART-large comparison. |
 
 ## Waves
 
@@ -19,7 +19,7 @@
 - [x] Wave 2 — ML summaries + VRAM (DistilBART footprint doc fix; VRAM purge after RAG)
 - [x] Wave 3 — Orchestrator RAG hook + Celery
 - [x] Wave 4 — Auth + API aliases + **frontend visual upgrade**
-- [ ] Wave 5 — Benchmarks + offline rehearsal
+- [ ] Wave 5 — Coordination-file write-up and offline rehearsal. Out of scope: TweetEval, GoEmotions accuracy, sarcasm sets, 10 Ask gold questions, BART comparison. Replace placeholder channels with the stored chats.
 
 ## Blocker
 

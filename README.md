@@ -14,6 +14,8 @@ The National Technical Research Organisation published the problem statement. Th
 
 The demonstration that has to work in the exam room is the offline seed and the local dashboard. Live Telegram and an online language model are optional.
 
+Sentiment, emotion, and sarcasm accuracy studies, a 10-question Ask gold set, and a BART-large comparison are outside this project. The monitored chats are the public Telegram chats stored for this project. Their names are in `config/channels.yaml`.
+
 **Reference machine.** NVIDIA GeForce GTX 1650 Ti (4 GB), 16 GB RAM, Windows 11. The same code runs on CPU. The labels stay the same. The run takes longer.
 
 ---
@@ -88,7 +90,8 @@ Public Telegram channels and groups. Private one-to-one chats are outside the co
 
 | Property | Detail |
 | --- | --- |
-| **Scale** | About 30 channels, hundreds to a few thousand posts |
+| **Channels** | `config/channels.yaml` — the public chats this project has stored |
+| **Scale** | Hundreds to a few thousand posts |
 | **Review batch** | At most 50 posts with text |
 | **Window** | Usually the last 48 hours, measured on `posted_at` |
 | **Photos** | `Telegram Desktop/<channel>/photos/<message id>.jpg` |
@@ -206,7 +209,7 @@ One row in `sentiment_results_b` per post that has words. The text readings and 
 | Sarcasm | Text and emoji rules. No neural model. | A flag. Confidence drops. The valence label stays. |
 | Reaction bar | `(positive − negative) / (positive + negative)` | Separate score. Cutoff 0.15. Unmapped emoji stay out of the ratio. |
 
-Stance below 0.60 is not forced onto a side. The models load one at a time, then the card is freed. `facebook/bart-large-mnli` (~1.6 GB) is for the written comparison only.
+Stance below 0.60 is not forced onto a side. The models load one at a time, then the card is freed. The stance checkpoint is DistilBART. A larger BART model is not loaded.
 
 ```python
 from sentiment_b.reactions import score_reactions

@@ -56,7 +56,7 @@ Review:         ▲ Checkpoint 1          ▲ Checkpoint 2  ▲ Checkpoint 3  �
 **Lead Owner: P1 (all teammates review & test locally)**
 
 * **Objectives:**
-  1. Finalize target channel list in `config/channels.yaml` (30 curated public broadcast channels covering Indian space, defense, strategic affairs, and tech policy).
+  1. Keep `config/channels.yaml` equal to the public Telegram chats stored in this project. Do not restore the placeholder ISRO, DRDO, CSIR, and policy handles.
   2. Implement `BaseIngestionAdapter` interface and `TelegramIngestionAdapter` using **Pyrofork MTProto**.
   3. Enforce staggered MTProto rate limiting: 1 channel polled every 30 seconds with 2–5s randomized jitter across a 15-minute cycle ($30 \times 30\text{s} = 900\text{s}$), maintaining a safe global rate of $\sim 2$ requests/min to strictly eliminate Telegram API FloodWait.
   4. Pin Celery worker concurrency for ingestion to `--concurrency=1` to prevent SQLite `.session` database lock contention.
@@ -143,10 +143,7 @@ Review:         ▲ Checkpoint 1          ▲ Checkpoint 2  ▲ Checkpoint 3  �
 **All Team Members (P1–P4)**
 
 * **Objectives:**
-  1. Execute offline benchmark evaluations:
-     - Component B: Sentiment accuracy against TweetEval benchmark split; compare DistilBART vs BART-large inference latency on GTX 1650 Ti.
-     - Component E: CIB heuristic evaluation against the Kaggle IOA ground-truth dataset.
-     - RAG: Grounding and retrieval evaluation against 10 gold-standard intelligence questions.
+  1. Keep the offline coordination check for Component E. TweetEval, the GoEmotions test split, sarcasm accuracy sets, a DistilBART versus BART-large timing comparison, and a 10-question Ask gold set are out of scope.
   2. Perform pre-viva smoke testing on Reference Hardware (GTX 1650 Ti / 16GB RAM):
      - Execute complete offline dry-run with computer Wi-Fi completely disabled.
      - Validate that seed replay populates the database and triggers all 5 agents within 15–25 seconds for $\le 50$ posts.
@@ -182,7 +179,7 @@ When developing with AI assistants or Cursor, execute the build strictly in this
 
 1. **Offline-First Primary Product:** The offline demo (seed replay + Ollama) is the core product; live Telegram is optional depth. The entire system must demo with networking disabled.
 2. **Hardware & VRAM Budget Discipline:** On 4 GB VRAM GPUs (GTX 1650 Ti), models must be executed sequentially (`torch.cuda.empty_cache()` between stages). Never attempt co-resident loading of all transformers + Ollama.
-3. **Stance Detection Runtime Default:** Locked to `valhalla/distilbart-mnli-12-3` (~260 MB). BART-large is reserved for report benchmarks only.
+3. **Stance model:** Locked to `valhalla/distilbart-mnli-12-3` (~260 MB). A BART-large comparison is out of scope. TweetEval, the GoEmotions test split, sarcasm labelled-set accuracy, and a 10-question Ask gold set are out of scope.
 4. **Demo Timing Constraint:** "Run Analysis Now" within 15–25 seconds is valid ONLY for a capped batch of $\le 50$ seed posts on the reference GPU.
 5. **Temporal Anchoring:** All chronological metrics, velocities, and synchronies must be calculated strictly from platform `posted_at` UTC timestamps. Never use `ingested_at` for temporal analytics.
 6. **Pyrofork Concurrency:** Ingestion worker concurrency is locked to `--concurrency=1` to prevent SQLite `.session` database lock corruption.

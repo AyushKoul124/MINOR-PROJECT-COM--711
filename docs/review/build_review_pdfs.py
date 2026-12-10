@@ -216,7 +216,7 @@ DOCS["Component_B_Sentiment"] = (
 <p class="caption">Figure 2. Memory is cleared between the three neural models. Sarcasm and the reaction bar need no graphics memory.</p>
 </div>
 <h2>5. Stance rule</h2>
-<p>DistilBART asks whether the text supports or opposes the channel topic. If the best score is under 0.60, the stance is neutral or unclear. We do not force a side. The larger BART model is only a comparison for the report. It is not loaded in the demo, because it is about 1.6 GB.</p>
+<p>DistilBART asks whether the text supports or opposes the channel topic. If the best score is under 0.60, the stance is neutral or unclear. We do not force a side. The larger BART model is outside this project. It is not loaded, and it is not compared.</p>
 <h2>6. What to show</h2>
 <p>Open <strong>Sentiment</strong>. Point at the positive, neutral, and negative bars, then at the reaction chips. Say the reaction row is the audience tapping the post, and the bars are the text model.</p>
 <div class="say"><strong>One sentence.</strong> “Sarcasm lowers our confidence. It never turns a positive label into a negative one.”</div>
@@ -231,7 +231,7 @@ DOCS["Component_B_Sentiment"] = (
 <h2>8. Done, and not done</h2>
 <table>
 <tr><th>Done</th><th>Not claimed</th></tr>
-<tr><td>Sequential pipeline, stance threshold, sarcasm flag, reaction score, Sentiment page.</td><td>No accuracy percentage. SemEval comparison is Phase 5 and has not been run.</td></tr>
+<tr><td>Sequential pipeline, stance threshold, sarcasm flag, reaction score, Sentiment page.</td><td>No accuracy percentage. TweetEval, the GoEmotions test split, and sarcasm labelled sets are outside this project.</td></tr>
 <tr><td>Empty text is skipped. A photo with no words cannot be given a text sentiment.</td><td>Not every newly downloaded post has been through B yet. Pending rows stay pending until a run.</td></tr>
 </table>
 <div class="warn"><strong>Do not say</strong> “98 percent accurate”, and do not say the reaction bar is the sentiment.</div>
@@ -239,7 +239,7 @@ DOCS["Component_B_Sentiment"] = (
 <table>
 <tr><th>Question</th><th>Answer</th></tr>
 <tr><td>Did you train the model?</td><td>No. These are public Hugging Face checkpoints used off the shelf.</td></tr>
-<tr><td>Why DistilBART?</td><td>About 260 MB. The large MNLI model does not fit the 4 GB card beside the others.</td></tr>
+<tr><td>Why DistilBART?</td><td>About 260 MB. The large MNLI model is outside this project. It is not loaded and it is not compared.</td></tr>
 <tr><td>Why is a new channel missing?</td><td>A is storage. B has not been run on those pending rows yet.</td></tr>
 </table>
 """,
@@ -348,7 +348,7 @@ DOCS["Component_D_Trends"] = (
 <h2>7. Done, and not done</h2>
 <table>
 <tr><th>Done</th><th>Not claimed</th></tr>
-<tr><td>BERTopic path, 500-document cap, velocity and acceleration, Trends page.</td><td>No manual theme-quality study yet. That is Phase 5. A theme can be messy when the window is small.</td></tr>
+<tr><td>BERTopic path, 500-document cap, velocity and acceleration, Trends page.</td><td>A theme can be messy when the window is small. That is not a TweetEval or GoEmotions score.</td></tr>
 </table>
 <div class="warn"><strong>Do not say</strong> the model “understood the news”. It grouped similar wording and counted speed.</div>
 <h2>8. Likely questions</h2>
@@ -408,12 +408,12 @@ DOCS["Component_E_Network"] = (
 <tr><td>Tables</td><td><code>network_nodes_e</code>, <code>network_edges_e</code></td></tr>
 <tr><td>API</td><td><code>GET /api/network/graph</code></td></tr>
 <tr><td>Ask</td><td>May describe a community summary. It must not upgrade a screen into an attribution.</td></tr>
-<tr><td>Phase 5</td><td>An offline coordination file was planned to score two of the three signals. That benchmark has not been run. Do not quote precision or recall.</td></tr>
+<tr><td>Phase 5</td><td>The offline coordination file is the empirical check. TweetEval, GoEmotions accuracy, sarcasm sets, and 10 Ask gold questions are outside this project.</td></tr>
 </table>
 <h2>7. Done, and not done</h2>
 <table>
 <tr><th>Done</th><th>Not claimed</th></tr>
-<tr><td>Directed graph, undirected Louvain, three-signal average, 500-node cap, Network page.</td><td>No bot label, no legal finding, no published F1. The offline benchmark is still future work.</td></tr>
+<tr><td>Directed graph, undirected Louvain, three-signal average, 500-node cap, Network page.</td><td>No bot label and no legal finding. The offline coordination file is a separate check. It is not a sentiment accuracy study.</td></tr>
 </table>
 <div class="warn"><strong>Do not say</strong> “we detected a campaign” or “this account is fake”.</div>
 <h2>8. Likely questions</h2>
@@ -521,7 +521,7 @@ DOCS["Stack_Data_and_Challenges"] = (
 <h2>6. What we are not claiming</h2>
 <table>
 <tr><th>Locked choice</th><th>Why a reviewer should hear it</th></tr>
-<tr><td>No accuracy percentage</td><td>The comparison benchmarks in Phase 5 have not been run.</td></tr>
+<tr><td>No sentiment, emotion, sarcasm, or Ask accuracy percentage</td><td>Those studies are outside this project. The coordination screen has its own offline file.</td></tr>
 <tr><td>No bot or campaign verdict</td><td>The network score is an equal average of three behaviour signals and a screen at 0.70.</td></tr>
 <tr><td>No individual profile</td><td>Audience output is a group sketch from public text and posting hour.</td></tr>
 <tr><td>No second product inside the dashboard</td><td>There is no PDF export page and no live socket. The page refreshes by ordinary HTTP.</td></tr>
@@ -608,7 +608,7 @@ DOCS["Whole_Project_Plain_Words"] = (
 <table>
 <tr><th>If they ask</th><th>Answer</th></tr>
 <tr><td>Did you train the models?</td><td>No. We use published models as they are.</td></tr>
-<tr><td>How accurate is it?</td><td>We have not run the comparison benchmarks yet, so we are not quoting a percentage.</td></tr>
+<tr><td>How accurate is it?</td><td>We do not quote a percentage for sentiment, emotion, sarcasm, or Ask. Those studies are outside this project. The coordination screen is a separate offline check.</td></tr>
 <tr><td>Is this person a bot?</td><td>No. The number is three ordinary behaviour checks, averaged, with a line at 0.70.</td></tr>
 <tr><td>Why is a new channel missing from the charts?</td><td>It is saved and still waiting. The charts show posts that have been read, inside the time window.</td></tr>
 <tr><td>What if Telegram is down in the room?</td><td>We replay the prepared seed. The review does not need the live account.</td></tr>

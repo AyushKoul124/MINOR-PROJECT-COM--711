@@ -2,7 +2,7 @@
 
 ## Status
 
-Waves 1–4 applied in Agent mode (see `UPGRADE_STATUS.md`). Wave 5 (benchmarks + offline rehearsal) remains manual verification on reference hardware.
+Waves 1–4 are in the repo. The coordination file is the empirical check that stays. TweetEval, GoEmotions accuracy, sarcasm labelled sets, a 10-question Ask gold set, and a BART-large comparison are out of scope. Offline rehearsal on the reference machine is still manual. `config/channels.yaml` must list the stored public chats, not the old placeholder handles.
 
 ## Priority backend (Wave 3)
 

@@ -70,7 +70,7 @@ class BaseIngestionAdapter(abc.ABC):
         """Fetch new messages from a channel since the last checkpoint.
 
         Args:
-            channel_id: Platform-specific channel identifier (e.g. '@isro_updates').
+            channel_id: Platform-specific channel identifier (e.g. '@defence_squad').
             since_message_id: Fetch only messages newer than this ID. None = fetch latest batch.
             limit: Maximum number of messages to retrieve per call.
 

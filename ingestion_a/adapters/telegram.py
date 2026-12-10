@@ -185,7 +185,7 @@ class TelegramAdapter(BaseIngestionAdapter):
         Telegram rate limits (~2 req/min vs. ~30 allowed).
 
         Args:
-            channel_id: Channel username (e.g. '@isro_updates') or numeric chat ID.
+            channel_id: Channel username (e.g. '@defence_squad') or numeric chat ID.
             since_message_id: Only fetch messages with ID > this value. None = latest batch.
             limit: Max messages per request (capped at 100 by Telegram).
 
